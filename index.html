@@ -70,7 +70,7 @@ a{color:var(--acc)}
 .spk.sm{min-height:44px;font-size:.9375rem;margin:10px 0 0}
 .spk.ghost{background:var(--card);border-color:var(--line);color:var(--acc)}
 .cc .spk{margin:11px 0 0}
-.play{position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));z-index:55;
+.play{position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));z-index:70;
   display:none;align-items:center;gap:10px;padding:10px 13px;
   background:rgba(22,33,42,.97);backdrop-filter:blur(14px);border-top:1px solid #2b4356}
 .play.on{display:flex}
@@ -78,6 +78,13 @@ a{color:var(--acc)}
 .play .pt{flex:1;min-width:0;font-size:13px;color:#cfe3f0;overflow:hidden;
   text-overflow:ellipsis;white-space:nowrap}
 .play .pt b{display:block;font-size:11px;color:var(--txt3);font-weight:400}
+.play .bar{height:4px;border-radius:2px;background:#24384a;margin-top:6px;overflow:hidden}
+.play .bar i{display:block;height:100%;background:var(--acc);width:0;border-radius:2px;
+  transition:width .2s linear}
+body.sheet-open .play{bottom:0}
+.dlbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;
+  padding:13px;border-radius:13px;background:var(--card);border:1px solid var(--line);
+  color:var(--acc);font-size:.9375rem;font-weight:600;margin-top:12px}
 .play button{flex:0 0 auto;height:38px;min-width:44px;padding:0 11px;border-radius:9px;
   background:#1d2c38;border:1px solid #2d4556;color:#dff0fa;font-size:13px;font-weight:600}
 @media (min-width:720px){.play{max-width:720px;left:50%;transform:translateX(-50%)}}
@@ -240,7 +247,7 @@ a{color:var(--acc)}
 
 <div class="play" id="play">
   <svg class="wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>
-  <div class="pt" id="ptitle"><b>正在朗读</b><span></span></div>
+  <div class="pt" id="ptitle"><b>正在播放</b><span></span><div class="bar"><i></i></div></div>
   <button id="prate">1.0×</button><button id="ppause">暂停</button><button id="pstop">✕</button>
 </div>
 
@@ -284,9 +291,12 @@ function setFS(i){FSI=i;localStorage.setItem('gle-fs',i);applyFS();}
 applyFS();
 
 /* ---------------- 朗读 ---------------- */
-const RATES=[0.75,0.9,1.05,1.25];
+const RATES=[0.8,1,1.25,1.5];
 let RI=+(localStorage.getItem('gle-rate')??1);
 let sQ=[], sCur='', sTitle='', sOn=false, sPaused=false;
+let AUD=null, sMode='audio';   /* audio = 播放配音文件；tts = 退回系统朗读 */
+const audioUrl=(kind,key)=>'audio/'+kind+'-'+key+'.mp3';
+const fmt=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const canSpeak=()=>'speechSynthesis' in window;
 if(canSpeak()){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){};}catch(e){}}
 function pickVoice(){
@@ -311,8 +321,14 @@ function renderPlayer(){
   const el=$('#play');
   el.classList.toggle('on',sOn);
   if(!sOn)return;
-  $('#ptitle').querySelector('span').textContent=sTitle;
-  $('#prate').textContent=RATES[RI].toFixed(2).replace(/0$/,'')+'×';
+  const box=$('#ptitle');
+  let tail='';
+  if(sMode==='audio'&&AUD&&AUD.duration){tail=' · '+fmt(AUD.currentTime)+' / '+fmt(AUD.duration);}
+  else if(sMode==='tts'){tail=' · 系统朗读';}
+  box.querySelector('span').textContent=sTitle+tail;
+  const bar=box.querySelector('.bar i');
+  if(bar)bar.style.width=(sMode==='audio'&&AUD&&AUD.duration?(AUD.currentTime/AUD.duration*100):0)+'%';
+  $('#prate').textContent=String(RATES[RI])+'×';
   $('#ppause').textContent=sPaused?'继续':'暂停';
 }
 function sNext(){
@@ -326,15 +342,40 @@ function sNext(){
   try{speechSynthesis.speak(u)}catch(e){sStop()}
 }
 function sSpeak(text,title){
-  if(!canSpeak()){alert('这台设备的浏览器不支持语音朗读。可以换用 Safari 或 Chrome 打开。');return}
+  if(!canSpeak()){alert('这段配音没加载出来，而且这台设备的浏览器也不支持语音朗读。联网后再试一次。');return}
   try{speechSynthesis.cancel()}catch(e){}
-  sQ=splitText(text);sTitle=title||'';sOn=true;sPaused=false;sCur='';
+  sMode='tts';sQ=splitText(text);sTitle=title||'';sOn=true;sPaused=false;sCur='';
   renderPlayer();sNext();
 }
-function sStop(){sOn=false;sPaused=false;sQ=[];sCur='';
-  try{speechSynthesis.cancel()}catch(e){}renderPlayer();}
+/* 播放配音文件；文件缺失或播放失败时自动退回系统朗读 */
+function playVoice(kind,key,title,fallbackText){
+  sStop();
+  const a=new Audio(audioUrl(kind,key));
+  AUD=a;sMode='audio';sTitle=title||'';sOn=true;sPaused=false;
+  a.preload='auto';
+  try{a.playbackRate=RATES[RI];a.preservesPitch=true;
+      a.webkitPreservesPitch=true;a.mozPreservesPitch=true;}catch(e){}
+  const bail=()=>{if(AUD!==a)return;AUD=null;sOn=false;renderPlayer();
+    if(fallbackText)sSpeak(fallbackText,title);};
+  a.addEventListener('timeupdate',()=>{if(AUD===a)renderPlayer()});
+  a.addEventListener('loadedmetadata',()=>{if(AUD===a)renderPlayer()});
+  a.addEventListener('ended',()=>{if(AUD===a)sStop()});
+  a.addEventListener('error',bail);
+  renderPlayer();
+  a.play().catch(bail);
+}
+function sStop(){
+  sOn=false;sPaused=false;sQ=[];sCur='';
+  if(AUD){try{AUD.pause()}catch(e){}AUD=null;}
+  try{speechSynthesis.cancel()}catch(e){}
+  renderPlayer();
+}
 function sToggle(){
   if(!sOn)return;
+  if(sMode==='audio'&&AUD){
+    if(sPaused){sPaused=false;AUD.play().catch(()=>{});}else{sPaused=true;AUD.pause();}
+    renderPlayer();return;
+  }
   if(sPaused){sPaused=false;renderPlayer();sNext();}
   else{sPaused=true;try{speechSynthesis.cancel()}catch(e){}
     if(sCur)sQ.unshift(sCur);renderPlayer();}
@@ -430,7 +471,12 @@ function viewChk(){
     ${CHECKS.map(c=>`<button class="chk ${DONE.includes(c.b)?'done':''}" data-chk="${c.b}">
       <span class="bx">✓</span><span><span class="q">${esc(c.q)}</span>
       <span class="h">怎么试：${esc(c.how)}　·　相关按键：${esc(BY[c.b]?BY[c.b].n:c.b)}</span></span></button>`).join('')}
+    <button class="dlbtn" id="dlall">${SPKICON}把全部语音下载下来（约 6 MB，之后彻底离线）</button>
     <div class="note">
+      <h3>关于语音</h3>
+      讲解语音是用微软神经语音「云希」预先生成的音频文件，不是手机的机械朗读，所有设备听到的都一样。
+      点上面那个按钮可以一次把 30 段全部缓存到本机，之后在地库、山区没信号也能听。
+      万一某段音频没加载出来，程序会自动退回手机系统朗读，不会哑掉。
       <h3>信息来源怎么标的</h3>
       ${Object.keys(SRC).map(k=>`<div class="srcrow"><i style="background:${SRC[k].c}"></i>
         <span><b style="color:var(--txt)">${SRC[k].t}</b> — ${SRC[k].d}</span></div>`).join('')}
@@ -464,9 +510,11 @@ function openSheet(id){
     ${b.note?`<div class="tip">${esc(stripTag(b.note))}</div>`:''}
     <button class="gobtn" data-go="${b._a.id}">在实拍图上看这一块 →</button>
     <div class="srcnote">${s.t}：${s.d}。${b.src==='C'?'这一条已列入核对清单，请实车确认后再采信。':''}</div>`;
-  $('#sheet').classList.add('on');$('#bd').classList.add('on');applyFS();
+  $('#sheet').classList.add('on');$('#bd').classList.add('on');
+  document.body.classList.add('sheet-open');applyFS();
 }
-function closeSheet(){$('#sheet').classList.remove('on');$('#bd').classList.remove('on')}
+function closeSheet(){$('#sheet').classList.remove('on');$('#bd').classList.remove('on');
+  document.body.classList.remove('sheet-open');}
 
 /* ---------------- 渲染 ---------------- */
 function render(){
@@ -478,8 +526,11 @@ function render(){
 /* ---------------- 事件 ---------------- */
 $('#tabs').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   TAB=t.dataset.t;sStop();if(TAB==='pic'&&AREA==='all')AREA=AREAS[0].id;window.scrollTo(0,0);render()});
-$('#prate').addEventListener('click',()=>{RI=(RI+1)%RATES.length;localStorage.setItem('gle-rate',RI);
-  renderPlayer();if(sOn&&!sPaused){try{speechSynthesis.cancel()}catch(e){}if(sCur)sQ.unshift(sCur);sNext();}});
+$('#prate').addEventListener('click',()=>{
+  RI=(RI+1)%RATES.length;localStorage.setItem('gle-rate',RI);
+  if(sMode==='audio'&&AUD){try{AUD.playbackRate=RATES[RI]}catch(e){}renderPlayer();return}
+  renderPlayer();
+  if(sOn&&!sPaused){try{speechSynthesis.cancel()}catch(e){}if(sCur)sQ.unshift(sCur);sNext();}});
 $('#ppause').addEventListener('click',sToggle);
 $('#pstop').addEventListener('click',sStop);
 $('#q').addEventListener('input',e=>{Q=e.target.value.trim();if(Q&&TAB!=='find'){TAB='find'}render()});
@@ -493,11 +544,12 @@ document.addEventListener('click',e=>{
   const sp=e.target.closest('[data-spk]');
   if(sp){e.stopPropagation();
     const [kind,key]=sp.dataset.spk.split(':');
-    if(kind==='item'&&BY[key])sSpeak(narItem(BY[key]),BY[key].n);
+    if(kind==='item'&&BY[key])playVoice('item',key,BY[key].n,narItem(BY[key]));
     else if(kind==='area'){const a=AREAS.find(x=>x.id===key);
-      if(a)sSpeak((typeof NAR_AREA!=='undefined'&&NAR_AREA[key])||a.struct,a.name);}
+      if(a)playVoice('area',key,a.name,(typeof NAR_AREA!=='undefined'&&NAR_AREA[key])||a.struct);}
     else if(kind==='scn'){const i=+key;
-      if(SCN[i])sSpeak((typeof NAR_SCN!=='undefined'&&NAR_SCN[i])||SCN[i].steps.map(x=>x.t).join('。'),SCN[i].n);}
+      if(SCN[i])playVoice('scn',key,SCN[i].n,
+        (typeof NAR_SCN!=='undefined'&&NAR_SCN[i])||SCN[i].steps.map(x=>x.t).join('。'));}
     return}
   const img=e.target.closest('[data-v]');
   if(img){$('#vimg').src=img.dataset.v;$('#viewer').classList.add('on');window.scrollTo(0,0);return}
@@ -509,6 +561,17 @@ document.addEventListener('click',e=>{
   if(ar){AREA=ar.dataset.area;render();return}
   const sc=e.target.closest('[data-scn]');
   if(sc){const i=+sc.dataset.scn;OPEN=OPEN===i?-1:i;render();return}
+  if(e.target.closest('#dlall')){
+    const btn=e.target.closest('#dlall');
+    const urls=Object.keys(NAR_ITEM).map(k=>audioUrl('item',k))
+      .concat(Object.keys(NAR_AREA).map(k=>audioUrl('area',k)))
+      .concat(NAR_SCN.map((_,i)=>audioUrl('scn',i)));
+    let n=0,bad=0;btn.textContent='准备下载…';
+    (async()=>{for(const u of urls){
+       try{const r=await fetch(u);if(!r.ok)bad++;}catch(_){bad++;}
+       n++;btn.textContent='下载中 '+n+' / '+urls.length;}
+     btn.textContent=bad?('完成，有 '+bad+' 段失败，联网后可再点一次'):'已全部下载，现在可以离线收听';})();
+    return}
   const ck=e.target.closest('[data-chk]');
   if(ck){const id=ck.dataset.chk;
     DONE=DONE.includes(id)?DONE.filter(x=>x!==id):DONE.concat(id);
