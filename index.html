@@ -35,16 +35,52 @@ a{color:var(--acc)}
   padding:calc(env(safe-area-inset-top) + 10px) 14px 10px}
 .tr1{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .tr1 svg.logo{width:26px;height:26px;flex:0 0 auto}
-.tr1 h1{flex:1;margin:0;font-size:1rem;font-weight:600;letter-spacing:.3px}
+.tr1 h1{flex:1;margin:0;font-size:16px;font-weight:600;letter-spacing:.3px}
 .fsbtn{width:42px;height:34px;border:1px solid var(--line);border-radius:9px;
   font-size:.8rem;font-weight:600;color:var(--txt2);display:flex;align-items:center;justify-content:center}
 .fsbtn.on{color:#fff;border-color:var(--acc);background:rgba(86,176,230,.14)}
 .sbox{position:relative}
 .sbox input{width:100%;height:46px;background:var(--card);border:1px solid var(--line);
-  border-radius:12px;padding:0 40px 0 42px;font-size:1rem;outline:none}
+  border-radius:12px;padding:0 40px 0 42px;font-size:16px;outline:none}
 .sbox input:focus{border-color:var(--acc)}
 .sbox .mg{position:absolute;left:14px;top:14px;width:18px;height:18px;color:var(--txt3)}
 .sbox .clr{position:absolute;right:6px;top:6px;width:34px;height:34px;color:var(--txt3);font-size:1.1rem}
+
+/* ---------- 字号条（常驻显眼） ---------- */
+.fsbar{display:flex;align-items:center;gap:8px;margin-top:10px}
+.fsbar .lb{font-size:12px;color:var(--txt3);flex:0 0 auto;letter-spacing:.5px}
+.fsbar .grp{display:flex;gap:6px;flex:1}
+.fsbar button{flex:1 1 0;min-width:0;height:42px;border-radius:10px;background:var(--card);
+  border:1px solid var(--line);color:var(--txt2);font-weight:600;line-height:1;
+  font-size:13px;padding:0 3px;display:flex;align-items:center;justify-content:center;gap:4px}
+.fsbar button b{font-weight:800;line-height:1}
+.fsbar button:nth-child(1) b{font-size:12px} .fsbar button:nth-child(2) b{font-size:15px}
+.fsbar button:nth-child(3) b{font-size:18px} .fsbar button:nth-child(4) b{font-size:21px}
+.fsbar button.on{background:linear-gradient(180deg,#2c333d,#1e242c);color:#fff;
+  border-color:var(--acc);box-shadow:0 0 0 1px rgba(86,176,230,.4) inset}
+.sheet .fsbar{margin:0 0 14px}
+
+/* ---------- 朗读 ---------- */
+.spk{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+  min-height:52px;padding:12px 14px;border-radius:13px;font-weight:600;
+  background:linear-gradient(180deg,#24455c,#17303f);border:1px solid #2f5f7d;color:#dff0fa;
+  font-size:1rem;margin-bottom:15px}
+.spk:active{filter:brightness(1.15)}
+.spk svg{width:21px;height:21px;flex:0 0 auto}
+.spk.sm{min-height:44px;font-size:.9375rem;margin:10px 0 0}
+.spk.ghost{background:var(--card);border-color:var(--line);color:var(--acc)}
+.cc .spk{margin:11px 0 0}
+.play{position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));z-index:55;
+  display:none;align-items:center;gap:10px;padding:10px 13px;
+  background:rgba(22,33,42,.97);backdrop-filter:blur(14px);border-top:1px solid #2b4356}
+.play.on{display:flex}
+.play .wave{width:22px;height:22px;flex:0 0 auto;color:var(--acc)}
+.play .pt{flex:1;min-width:0;font-size:13px;color:#cfe3f0;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.play .pt b{display:block;font-size:11px;color:var(--txt3);font-weight:400}
+.play button{flex:0 0 auto;height:38px;min-width:44px;padding:0 11px;border-radius:9px;
+  background:#1d2c38;border:1px solid #2d4556;color:#dff0fa;font-size:13px;font-weight:600}
+@media (min-width:720px){.play{max-width:720px;left:50%;transform:translateX(-50%)}}
 
 /* ---------- 横滑 chips ---------- */
 .chips{display:flex;gap:7px;overflow-x:auto;padding:12px 14px 2px;
@@ -127,8 +163,8 @@ a{color:var(--acc)}
   background:rgba(13,16,20,.96);backdrop-filter:blur(16px);border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom)}
 .tabs button{flex:1;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;
-  gap:3px;color:var(--txt3);font-size:.6875rem}
-.tabs button svg{width:23px;height:23px}
+  gap:3px;color:var(--txt3);font-size:12.5px}
+.tabs button svg{width:24px;height:24px}
 .tabs button.on{color:var(--acc)}
 
 /* ---------- 详情抽屉 ---------- */
@@ -188,16 +224,25 @@ a{color:var(--acc)}
   <div class="tr1">
     <svg class="logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#9aa6b3" stroke-width="6"/><g stroke="#9aa6b3" stroke-width="6"><path d="M50 50V9"/><path d="M50 50 14.5 70.5"/><path d="M50 50 85.5 70.5"/></g></svg>
     <h1>GLE350 按键速查</h1>
-    <button class="fsbtn" id="fsbtn" aria-label="切换大字">大字</button>
   </div>
   <div class="sbox">
     <svg class="mg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
     <input id="q" type="search" placeholder="搜按键或功能，如 除雾、腰托" autocomplete="off" enterkeyhint="search">
     <button class="clr" id="clr" hidden>✕</button>
   </div>
+  <div class="fsbar" id="fsbar"><span class="lb">字号</span><div class="grp">
+    <button data-fs="0"><b>A</b>标准</button><button data-fs="1"><b>A</b>大</button>
+    <button data-fs="2"><b>A</b>特大</button><button data-fs="3"><b>A</b>超大</button>
+  </div></div>
 </div>
 
 <div id="app"></div>
+
+<div class="play" id="play">
+  <svg class="wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>
+  <div class="pt" id="ptitle"><b>正在朗读</b><span></span></div>
+  <button id="prate">1.0×</button><button id="ppause">暂停</button><button id="pstop">✕</button>
+</div>
 
 <nav class="tabs" id="tabs">
   <button data-t="find" class="on">
@@ -220,17 +265,89 @@ a{color:var(--acc)}
 </div>
 
 <script src="data.js"></script>
+<script src="narration.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const FQ={H:'高频',M:'中频',L:'低频'};
 let TAB='find', AREA='all', Q='';
 let DONE=JSON.parse(localStorage.getItem('gle-chk')||'[]');
-let BIG=localStorage.getItem('gle-big')==='1';
 
-function applyBig(){document.documentElement.style.setProperty('--fs',BIG?'18px':'16px');
-  $('#fsbtn').classList.toggle('on',BIG);}
-applyBig();
+/* ---------------- 字号：四档，远视可用 ---------------- */
+const FS=['17px','20px','23.5px','27px'];
+let FSI=Math.min(3,Math.max(0,+(localStorage.getItem('gle-fs')??0)));
+function applyFS(){
+  document.documentElement.style.setProperty('--fs',FS[FSI]);
+  document.querySelectorAll('[data-fs]').forEach(x=>x.classList.toggle('on',+x.dataset.fs===FSI));
+}
+function setFS(i){FSI=i;localStorage.setItem('gle-fs',i);applyFS();}
+applyFS();
+
+/* ---------------- 朗读 ---------------- */
+const RATES=[0.75,0.9,1.05,1.25];
+let RI=+(localStorage.getItem('gle-rate')??1);
+let sQ=[], sCur='', sTitle='', sOn=false, sPaused=false;
+const canSpeak=()=>'speechSynthesis' in window;
+if(canSpeak()){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){};}catch(e){}}
+function pickVoice(){
+  let vs=[];try{vs=speechSynthesis.getVoices()||[]}catch(e){return null}
+  vs=vs.filter(v=>/^zh/i.test(v.lang||''));
+  if(!vs.length)return null;
+  const pref=['Tingting','婷婷','Siri','Yu-shu','Sinji','Meijia','Chinese','中文'];
+  for(const p of pref){const v=vs.find(v=>(v.name||'').indexOf(p)>=0);if(v)return v}
+  return vs[0];
+}
+function splitText(t){
+  const flat=(t||'').replace(/<[^>]+>/g,'').replace(/[\r\n]+/g,'').replace(/\s+/g,'');
+  const raw=[];let buf='';
+  for(const ch of flat){buf+=ch;if('。！？；'.indexOf(ch)>=0){raw.push(buf);buf='';}}
+  if(buf)raw.push(buf);
+  const out=[];
+  raw.forEach(x=>{
+    if(out.length&&out[out.length-1].length<16)out[out.length-1]+=x;else out.push(x);});
+  return out;
+}
+function renderPlayer(){
+  const el=$('#play');
+  el.classList.toggle('on',sOn);
+  if(!sOn)return;
+  $('#ptitle').querySelector('span').textContent=sTitle;
+  $('#prate').textContent=RATES[RI].toFixed(2).replace(/0$/,'')+'×';
+  $('#ppause').textContent=sPaused?'继续':'暂停';
+}
+function sNext(){
+  if(!sQ.length){sStop();return}
+  sCur=sQ.shift();
+  const u=new SpeechSynthesisUtterance(sCur);
+  u.lang='zh-CN';u.rate=RATES[RI];u.pitch=1;
+  const v=pickVoice();if(v)u.voice=v;
+  u.onend=function(){if(sOn&&!sPaused)sNext();};
+  u.onerror=function(){if(sOn&&!sPaused)sNext();};
+  try{speechSynthesis.speak(u)}catch(e){sStop()}
+}
+function sSpeak(text,title){
+  if(!canSpeak()){alert('这台设备的浏览器不支持语音朗读。可以换用 Safari 或 Chrome 打开。');return}
+  try{speechSynthesis.cancel()}catch(e){}
+  sQ=splitText(text);sTitle=title||'';sOn=true;sPaused=false;sCur='';
+  renderPlayer();sNext();
+}
+function sStop(){sOn=false;sPaused=false;sQ=[];sCur='';
+  try{speechSynthesis.cancel()}catch(e){}renderPlayer();}
+function sToggle(){
+  if(!sOn)return;
+  if(sPaused){sPaused=false;renderPlayer();sNext();}
+  else{sPaused=true;try{speechSynthesis.cancel()}catch(e){}
+    if(sCur)sQ.unshift(sCur);renderPlayer();}
+}
+/* 取某个按键的旁白：有专门写的稿就用稿，没有就按卡片字段拼一段 */
+function narItem(b){
+  if(typeof NAR_ITEM!=='undefined'&&NAR_ITEM[b.id])return NAR_ITEM[b.id];
+  let t=b.n+'。管什么：'+stripTag(b.what)+'怎么按：'+stripTag(b.how);
+  if(b.when)t+='什么时候用：'+stripTag(b.when);
+  if(b.note)t+='提醒一句：'+stripTag(b.note);
+  return t;
+}
+const SPKICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 9.5h3.2L12 6v12L7.2 14.5H4z"/><path d="M15.5 9.3a4 4 0 0 1 0 5.4"/><path d="M18.2 6.8a7.6 7.6 0 0 1 0 10.4"/></svg>';
 
 /* ---------------- 速查 ---------------- */
 function viewFind(){
@@ -239,7 +356,8 @@ function viewFind(){
     h+=`<div class="sec" style="padding:0 14px">行前必记 · 最常用的十个</div>
       <div class="core">${CORE.map((id,i)=>{const b=BY[id];return `
         <button class="cc" data-b="${id}"><div class="i">${String(i+1).padStart(2,'0')} · ${esc(b._a.short)}</div>
-        <div class="n">${esc(b.n)}</div><div class="h">${esc(stripTag(b.how)).slice(0,52)}</div></button>`}).join('')}</div>`;
+        <div class="n">${esc(b.n)}</div><div class="h">${esc(stripTag(b.how)).slice(0,52)}</div>
+        <span class="spk sm ghost" data-spk="item:${id}">${SPKICON}听讲解</span></button>`}).join('')}</div>`;
     h+=`<div class="chips">${['all'].concat(AREAS.map(a=>a.id)).map(id=>{
       const nm=id==='all'?'全部':AREAS.find(a=>a.id===id).short;
       return `<button class="chip ${AREA===id?'on':''}" data-area="${id}">${esc(nm)}</button>`}).join('')}</div>`;
@@ -281,7 +399,7 @@ function viewScn(){
     <button data-scn="${i}"><span class="num">${i+1}</span>
       <span class="t"><b>${esc(s.n)}</b><span>${esc(s.s)}</span></span>
       <span class="ar" style="color:var(--txt3)">${OPEN===i?'⌃':'⌄'}</span></button>
-    ${OPEN===i?`<ol>${s.steps.map(st=>`<li ${st.b?`data-b="${st.b}"`:''}>${esc(st.t)}
+    ${OPEN===i?`<div style="padding:0 15px 4px"><button class="spk" data-spk="scn:${i}">${SPKICON}听整个流程</button></div><ol>${s.steps.map(st=>`<li ${st.b?`data-b="${st.b}"`:''}>${esc(st.t)}
       ${st.b&&BY[st.b]?`<em>${esc(BY[st.b].n)} · ${esc(BY[st.b]._a.short)} ›</em>`:''}</li>`).join('')}</ol>`:''}
   </div>`).join('')}</div>`;
 }
@@ -295,6 +413,7 @@ function viewPic(){
   <div class="wrap">
     <div class="sec" style="margin-top:6px">${esc(a.name)} · ${esc(a.where)}</div>
     <div class="mn">${esc(a.mn)}</div>
+    <button class="spk" data-spk="area:${a.id}">${SPKICON}听这一块怎么用</button>
     ${imgs.map((src,i)=>`<div class="photo"><img src="${src}" loading="lazy" alt="${esc(a.name)}实拍图解" data-v="${src}">
       <div class="pcap">${i===0?'点图可全屏放大。':'相关图解。'}图上的红线标注来自原图解作者。</div></div>`).join('')}
     <div class="struct"><div class="k">这一块实际是怎么排布的</div>${esc(a.struct)}</div>
@@ -335,13 +454,17 @@ function openSheet(id){
     </div>
     <h2>${esc(b.n)}</h2>
     <div class="area">${esc(b._a.name)} · ${esc(b._a.where)}</div>
+    <div class="fsbar"><span class="lb">字号</span><div class="grp">
+      <button data-fs="0"><b>A</b>标准</button><button data-fs="1"><b>A</b>大</button>
+      <button data-fs="2"><b>A</b>特大</button><button data-fs="3"><b>A</b>超大</button></div></div>
+    <button class="spk" data-spk="item:${b.id}">${SPKICON}听讲解</button>
     <div class="how"><div class="k">怎么按</div><div class="v">${esc(stripTag(b.how))}</div></div>
     <div class="blk"><div class="k">管什么</div><div class="v">${esc(stripTag(b.what))}</div></div>
     ${b.when?`<div class="blk"><div class="k">什么时候用</div><div class="v">${esc(stripTag(b.when))}</div></div>`:''}
     ${b.note?`<div class="tip">${esc(stripTag(b.note))}</div>`:''}
     <button class="gobtn" data-go="${b._a.id}">在实拍图上看这一块 →</button>
     <div class="srcnote">${s.t}：${s.d}。${b.src==='C'?'这一条已列入核对清单，请实车确认后再采信。':''}</div>`;
-  $('#sheet').classList.add('on');$('#bd').classList.add('on');
+  $('#sheet').classList.add('on');$('#bd').classList.add('on');applyFS();
 }
 function closeSheet(){$('#sheet').classList.remove('on');$('#bd').classList.remove('on')}
 
@@ -354,14 +477,28 @@ function render(){
 
 /* ---------------- 事件 ---------------- */
 $('#tabs').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
-  TAB=t.dataset.t;if(TAB==='pic'&&AREA==='all')AREA=AREAS[0].id;window.scrollTo(0,0);render()});
-$('#fsbtn').addEventListener('click',()=>{BIG=!BIG;localStorage.setItem('gle-big',BIG?'1':'0');applyBig()});
+  TAB=t.dataset.t;sStop();if(TAB==='pic'&&AREA==='all')AREA=AREAS[0].id;window.scrollTo(0,0);render()});
+$('#prate').addEventListener('click',()=>{RI=(RI+1)%RATES.length;localStorage.setItem('gle-rate',RI);
+  renderPlayer();if(sOn&&!sPaused){try{speechSynthesis.cancel()}catch(e){}if(sCur)sQ.unshift(sCur);sNext();}});
+$('#ppause').addEventListener('click',sToggle);
+$('#pstop').addEventListener('click',sStop);
 $('#q').addEventListener('input',e=>{Q=e.target.value.trim();if(Q&&TAB!=='find'){TAB='find'}render()});
 $('#clr').addEventListener('click',()=>{Q='';$('#q').value='';render()});
 $('#bd').addEventListener('click',closeSheet);
 $('#vx').addEventListener('click',()=>$('#viewer').classList.remove('on'));
 
 document.addEventListener('click',e=>{
+  const fs=e.target.closest('[data-fs]');
+  if(fs){setFS(+fs.dataset.fs);return}
+  const sp=e.target.closest('[data-spk]');
+  if(sp){e.stopPropagation();
+    const [kind,key]=sp.dataset.spk.split(':');
+    if(kind==='item'&&BY[key])sSpeak(narItem(BY[key]),BY[key].n);
+    else if(kind==='area'){const a=AREAS.find(x=>x.id===key);
+      if(a)sSpeak((typeof NAR_AREA!=='undefined'&&NAR_AREA[key])||a.struct,a.name);}
+    else if(kind==='scn'){const i=+key;
+      if(SCN[i])sSpeak((typeof NAR_SCN!=='undefined'&&NAR_SCN[i])||SCN[i].steps.map(x=>x.t).join('。'),SCN[i].n);}
+    return}
   const img=e.target.closest('[data-v]');
   if(img){$('#vimg').src=img.dataset.v;$('#viewer').classList.add('on');window.scrollTo(0,0);return}
   const go=e.target.closest('[data-go]');

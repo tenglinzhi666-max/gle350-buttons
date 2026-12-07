@@ -2,8 +2,8 @@
    install  : 只缓存界面骨架，首次打开要快
    activate : 后台静默预取 14 张实拍图，取完就彻底离线可用
    fetch    : 缓存优先，命中不到再联网，并把结果写回缓存 */
-const V = 'gle350-v2';
-const SHELL = ['./', './index.html', './data.js', './manifest.webmanifest', './icon.svg'];
+const V = 'gle350-v3';
+const SHELL = ['./', './index.html', './data.js', './narration.js', './manifest.webmanifest', './icon.svg'];
 const PHOTOS = ['01-climate','02-console','03-key','04-wl','05-wr','06-stalk','07-gear',
   '08-door','09-doorp','10-roof','11-rearac','12-light','13-trunk','14-misc']
   .map(n => './img/' + n + '.jpg');
